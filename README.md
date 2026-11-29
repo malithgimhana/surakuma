@@ -295,5 +295,5 @@ Rate limits (per IP): 240 requests globally, 20 per minute on auth, 30 per minut
  
 ---
  
-<p align="center"><sub>Built as a university software engineering project · Sri Lanka · India · Nepal</sub></p>
+<p align="center"><sub>Built as a university software architecture project · Sri Lanka · India · Nepal</sub></p>
  
