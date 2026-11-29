@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { get } from './api';
 import { Button, Field } from './components';
 import { countryPath } from './crisisOperationsApi';
-import { locationSearchSchema, type LocationResult } from './locationSearch';
+import { bundledLocation, locationSearchSchema, type LocationResult } from './locationSearch';
 import { MapView } from './MapView';
 import boundariesJson from './admin-country-boundaries.json';
 import './resource-location-fields.css';
@@ -49,7 +49,7 @@ export function ResourceLocationFields({ country, latitude, longitude }: {
   function findPlace() {
     if (!canSearch) return;
     search.mutate(query, { onSuccess: results => {
-      if (results.length === 1) choosePlace(results[0]);
+      if (results.length === 1 && !bundledLocation(results[0])) choosePlace(results[0]);
     } });
   }
 
@@ -86,7 +86,9 @@ export function ResourceLocationFields({ country, latitude, longitude }: {
           <p className="muted" role="status">{t('chooseLocationResult')}</p>
           <ul className="resource-location-results">
             {search.data.map((result, index) => <li key={index}>
-              <Button type="button" variant="secondary" onClick={() => choosePlace(result)}>{result.properties.label}</Button>
+              <Button type="button" variant="secondary" onClick={() => choosePlace(result)}>
+                {result.properties.label}{bundledLocation(result) && ` (${t('bundledPlace')})`}
+              </Button>
             </li>)}
           </ul>
         </>)}

@@ -40,7 +40,7 @@ public sealed class ServiceObservation : Record
     public bool Success { get; set; }
     public string? ActorId { get; set; }
 }
-public enum SecurityEmailKind { PasswordReset, StaffInvitation }
+public enum SecurityEmailKind { PasswordReset, StaffInvitation, Welcome }
 
 public sealed class SecurityEmail : Record
 {
@@ -48,5 +48,9 @@ public sealed class SecurityEmail : Record
     public SecurityEmailKind Kind { get; set; } = SecurityEmailKind.PasswordReset;
     public string ProtectedToken { get; set; } = "";
     public string State { get; set; } = "Pending";
+    public string? IntendedAddress { get; set; }
+    public string? DeliveryAddress { get; set; }
+    public int? ProviderStatus { get; set; }
+    public string? ProviderReference { get; set; }
     public DateTimeOffset ExpiresAt { get; set; } = DateTimeOffset.UtcNow.AddHours(1);
 }

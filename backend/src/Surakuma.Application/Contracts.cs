@@ -104,7 +104,8 @@ public interface IAiProvider
     Task<AlertPresentation?> DescribePublicAlertAsync(string title, string message, string area, CancellationToken ct) => Task.FromResult<AlertPresentation?>(null);
     Task<byte[]?> IllustratePublicAlertAsync(string kind, string? locality, string country, CancellationToken ct) => Task.FromResult<byte[]?>(null);
 }
-public sealed record DeliveryResult(string State, string? Reference = null, string? Error = null);
+public sealed record DeliveryResult(string State, string? Reference = null, string? Error = null,
+    string? IntendedAddress = null, string? DeliveryAddress = null, int? ProviderStatus = null);
 public sealed record CitizenEmailUpdate(string Message, string Language = "en", Guid RequestId = default,
     string? Reference = null, RequestStatus? Status = null, bool Funding = false, string? ReviewedCopy = null)
 {

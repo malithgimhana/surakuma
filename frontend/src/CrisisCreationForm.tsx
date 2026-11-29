@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { MapPin, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { get } from './api';
 import { Button, ErrorState, Field } from './components';
 import { countryPath } from './crisisOperationsApi';
 import { RegionField, useCountry } from './geography';
-import { locationSearchSchema, type LocationResult } from './locationSearch';
+import { bundledLocation, locationSearchSchema, type LocationResult } from './locationSearch';
 
 export function CrisisCreationForm({
   busy,
@@ -16,6 +17,7 @@ export function CrisisCreationForm({
   onCreate: (data: Record<string, unknown>) => void;
   showSearch?: boolean;
 }) {
+  const { t } = useTranslation();
   const country = useCountry();
   const [latitude, setLatitude] = useState(''),
     [longitude, setLongitude] = useState('');
@@ -121,7 +123,9 @@ export function CrisisCreationForm({
         {searchLocation.isError && <ErrorState error={searchLocation.error} />}
         {searchLocation.isSuccess && (searchLocation.data.length ?
           <ul className="coord-activity-list">{searchLocation.data.map((result, index) =>
-            <li key={index}><Button type="button" variant="ghost" onClick={() => selectLocation(result)}>{result.properties.label}</Button></li>)}</ul> :
+            <li key={index}><Button type="button" variant="ghost" onClick={() => selectLocation(result)}>
+              {result.properties.label}{bundledLocation(result) && ` (${t('bundledPlace')})`}
+            </Button></li>)}</ul> :
           <p className="muted" role="status">No locations matched your search.</p>)}
       </div>}
       <Field label="Latitude">

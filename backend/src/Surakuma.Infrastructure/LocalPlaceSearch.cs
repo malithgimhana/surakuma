@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Surakuma.Infrastructure;
 
-internal static class LocalPlaceSearch
+public static class LocalPlaceSearch
 {
     private sealed record Place(string Name, string Region, string Country, double Latitude, double Longitude,
         int Population, string SearchName, string[] Aliases);

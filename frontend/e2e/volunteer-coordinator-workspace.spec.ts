@@ -167,7 +167,11 @@ test('runs the coordinator and volunteer workflow against the API', async ({
     await task
       .getByLabel('Progress update')
       .fill('Checked in with the supervisor and reviewed the intake area.');
+    const progress = volunteer.waitForResponse(response =>
+      response.request().method() === 'POST' && /\/api\/v1\/volunteer-tasks\/[0-9a-f-]{36}$/.test(new URL(response.url()).pathname),
+    );
     await task.getByRole('button', { name: 'Post progress update' }).click();
+    expect((await progress).status()).toBe(200);
     await page.goto(detailsUrl);
     await expect(page.getByText(/Checked in with the supervisor and reviewed/)).toBeVisible();
     await capture(page, 'workspace-deployment-details');

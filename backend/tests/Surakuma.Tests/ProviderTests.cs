@@ -90,6 +90,7 @@ public sealed class ProviderTests
         Assert.Equal("https://api.heigit.org" + pathAndQuery, handler.Uri!.AbsoluteUri);
         Assert.Equal("example+/key==", handler.Authorization);
     }
+
     [Theory]
     [InlineData("LK", "Colombo Fort Railway Station", "Fort Station")]
     [InlineData("IN", "New Delhi", "New Delhi")]
@@ -107,7 +108,6 @@ public sealed class ProviderTests
         var unknown = JsonSerializer.SerializeToElement(await provider.GeocodeAsync("no-such-place-987654321", default, country));
         Assert.Equal(0, unknown.GetProperty("features").GetArrayLength());
     }
-
     [Fact]
     public async Task ReverseGeocodingWithoutKeyDoesNotContactProvider()
     {
@@ -378,7 +378,8 @@ public sealed class ProviderTests
         var result = await new EmailProvider(http, config).SendAsync(
             "demo@example.test", CitizenEmailUpdate.FromOutbox(entry, "ta"), entry.Id, default);
 
-        Assert.Equal(new DeliveryResult("Sent", "demo-id"), result);
+        Assert.Equal(new DeliveryResult("Sent", "demo-id", IntendedAddress: "demo@example.test",
+            DeliveryAddress: "demo@example.test", ProviderStatus: 201), result);
         using var json = JsonDocument.Parse(handler.Body!);
         var payload = json.RootElement;
         Assert.Equal("உங்கள் கோரிக்கை அங்கீகரிக்கப்பட்டது", payload.GetProperty("subject").GetString());
@@ -393,5 +394,50 @@ public sealed class ProviderTests
         Assert.DoesNotContain("<img", html);
         Assert.Contains("lang=\"ta\"", html);
         Assert.Equal(entry.Id.ToString(), payload.GetProperty("headers").GetProperty("X-Surakuma-Event").GetString());
+        Assert.False(payload.GetProperty("headers").TryGetProperty("X-Sib-Sandbox", out _));
+    }
+
+    [Fact]
+    public async Task BrevoProbeUsesSandboxDropAndKeepsAcceptanceDistinctFromSending()
+    {
+        var handler = new Handler(HttpStatusCode.Created, """{"messageId":"sandbox-id"}""");
+        using var http = new HttpClient(handler);
+        var result = await new EmailProvider(http, Config()).ProbeAsync(default);
+        Assert.Equal("SandboxAccepted", result.State);
+        Assert.Equal(201, result.ProviderStatus);
+        using var payload = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("drop", payload.RootElement.GetProperty("headers").GetProperty("X-Sib-Sandbox").GetString());
+        Assert.Equal("surakuma-assessment@example.com", payload.RootElement.GetProperty("to")[0].GetProperty("email").GetString());
+    }
+
+    [Theory]
+    [InlineData("Citizen@Surakuma.Test", false)]
+    [InlineData("citizen@example.net", true)]
+    [InlineData("citizen@example.invalid", false)]
+    public async Task AssessmentMailSendsOnlyToRealAddresses(string intended, bool send)
+    {
+        var handler = new Handler(HttpStatusCode.Created, """{"messageId":"acceptance-id"}""");
+        using var http = new HttpClient(handler);
+        var config = Config();
+        config["Assessment:FullIntegration"] = "true";
+        var update = new CitizenEmailUpdate("Exercise status message");
+        var expected = CitizenEmailContent.Create(update, null);
+        var result = await new EmailProvider(http, config).SendAsync(intended, update, Guid.NewGuid(), default);
+
+        Assert.Equal(intended, result.IntendedAddress);
+        if (!send)
+        {
+            Assert.Equal("Skipped", result.State);
+            Assert.Null(result.DeliveryAddress);
+            Assert.Null(handler.Body);
+            return;
+        }
+
+        Assert.Equal("Sent", result.State);
+        Assert.Equal(201, result.ProviderStatus);
+        Assert.Equal(intended, result.DeliveryAddress);
+        using var payload = JsonDocument.Parse(handler.Body!);
+        Assert.Equal(intended, payload.RootElement.GetProperty("to")[0].GetProperty("email").GetString());
+        Assert.Equal(expected.Subject, payload.RootElement.GetProperty("subject").GetString());
     }
 }

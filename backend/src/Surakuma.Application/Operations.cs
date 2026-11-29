@@ -541,7 +541,7 @@ public sealed partial class Operations(IStore store, AccessService access, IAiPr
         Enum.TryParse<RequestStatus>(status, out var state) && Enum.IsDefined(state)
             ? CitizenMessages.Status(reference, state, "en")
             : "Your request has been updated.";
-    public async Task<AssistanceRequest> ChangeStatus(Guid id, StatusInput input, CancellationToken ct)
+    public Task<AssistanceRequest> ChangeStatus(Guid id, StatusInput input, CancellationToken ct) => store.RoutingTransactionAsync(async () =>
     {
         if (access.IsCoordinatorWorkspace && input.Status is RequestStatus.UnderReview or
             RequestStatus.Verified or RequestStatus.Approved or RequestStatus.Rejected)
@@ -562,9 +562,8 @@ public sealed partial class Operations(IStore store, AccessService access, IAiPr
             ? r.Category == AidCategory.Shelter ? Roles.ShelterAdmin : Roles.Coordinator
             : null;
         await RecordChange(r, input.Reason.Length > 0 ? input.Reason : $"Case moved to {r.Status}.", ct, previousStatus, actionRole: actionRole);
-        await store.SaveAsync(ct);
         return r;
-    }
+    }, ct);
     public Task Escalate(Guid id, string reason, CancellationToken ct) => store.TransactionAsync(async () =>
     {
         var r = await access.Request(id, CaseRoles, ct);

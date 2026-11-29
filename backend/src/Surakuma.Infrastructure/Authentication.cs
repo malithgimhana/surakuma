@@ -60,6 +60,8 @@ public sealed class AuthenticationService(UserManager<AppUser> users, CrisisDbCo
             db.Add(donor);
             db.Add(new AuditEvent { ActorId = user.Id, Action = "DonorRegistered", EntityType = nameof(DonorProfile), EntityId = donor.Id });
         }
+        if (config.GetValue<bool>("Assessment:FullIntegration"))
+            db.Add(new SecurityEmail { UserId = user.Id, Kind = SecurityEmailKind.Welcome });
         var session = await CreateSession(user, ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

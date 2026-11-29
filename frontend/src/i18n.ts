@@ -478,6 +478,7 @@ const entries: string[][] = [
   ],
   ['searchLocation', 'Search location', 'ස්ථානය සොයන්න', 'இடத்தைத் தேடுங்கள்'],
   ['chooseLocationResult', 'Choose a search result to place the pin.', 'ස්ථානය ලකුණු කිරීමට සෙවුම් ප්‍රතිඵලයක් තෝරන්න.', 'இடத்தைக் குறிக்க ஒரு தேடல் முடிவைத் தேர்ந்தெடுங்கள்.'],
+  ['bundledPlace', 'offline place, approximate', 'නොබැඳි ස්ථානය, ආසන්න', 'இணைப்பில்லா இடம், தோராயமானது'],
   ['markRead', 'Mark as read', 'කියවූ ලෙස සලකුණු කරන්න', 'படித்ததாகக் குறியிடுங்கள்'],
   ['markAllRead', 'Mark all as read', 'සියල්ල කියවූ ලෙස සලකුණු කරන්න', 'அனைத்தையும் படித்ததாகக் குறியிடுங்கள்'],
   ['showReadNotifications', 'Show read notifications', 'කියවූ දැනුම්දීම් පෙන්වන්න', 'படித்த அறிவித்தல்களைக் காட்டு'],

@@ -51,6 +51,26 @@ public sealed class ResilienceTests
         Assert.Equal(2, handler.Calls);
     }
     [Fact]
+    public async Task AssessmentUsesCountryScopedBundledPlacesDuringAnOutage()
+    {
+        var handler = new SimulatedHandler((call, _) => Task.FromResult(call <= 2
+            ? Response(HttpStatusCode.ServiceUnavailable)
+            : Response(HttpStatusCode.OK, """{"features":[{"properties":{"label":"Live match"}}]}""")));
+        using var http = new HttpClient(handler);
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var config = Config();
+        config["Assessment:FullIntegration"] = "true";
+        var controller = new OperationsController(null!, null!, null!, null!, new MappingProvider(http, config), cache, null!);
+
+        var local = Assert.IsType<OkObjectResult>(await controller.Geocode("Kathmandu", default, "NP", config));
+        var feature = System.Text.Json.JsonSerializer.SerializeToElement(local.Value).GetProperty("features")[0];
+        Assert.Equal("GeoNames", feature.GetProperty("properties").GetProperty("source").GetString());
+        var outsideCountry = Assert.IsType<OkObjectResult>(await controller.Geocode("Kathmandu", default, "IN", config));
+        Assert.Empty(System.Text.Json.JsonSerializer.SerializeToElement(outsideCountry.Value).GetProperty("features").EnumerateArray());
+        var online = Assert.IsType<OkObjectResult>(await controller.Geocode("Kathmandu", default, "NP", config));
+        Assert.Contains("Live match", System.Text.Json.JsonSerializer.Serialize(online.Value));
+    }
+    [Fact]
     public async Task AiTimeoutsRetryThenUseLabelledFallback()
     {
         var handler = new SimulatedHandler(async (_, ct) => { await Task.Delay(Timeout.InfiniteTimeSpan, ct); return Response(HttpStatusCode.OK); });

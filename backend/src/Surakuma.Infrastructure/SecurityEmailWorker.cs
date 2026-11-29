@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
@@ -8,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Surakuma.Application;
 using Surakuma.Domain;
 namespace Surakuma.Infrastructure;
 
@@ -44,23 +44,25 @@ public sealed class SecurityEmailWorker(IServiceScopeFactory scopes, IHttpClient
             await tx.CommitAsync(ct);
         }
         if (email.State == "Expired") return;
-        email.State = await Deliver(email, protectedToken, services, db, ct);
+        var result = await Deliver(email, protectedToken, services, db, ct);
+        email.State = result.State == "Retry" ? "Failed" : result.State;
+        email.IntendedAddress = result.IntendedAddress;
+        email.DeliveryAddress = result.DeliveryAddress;
+        email.ProviderStatus = result.ProviderStatus;
+        email.ProviderReference = result.Reference;
         if (email.State != "Captured") email.ProtectedToken = "";
         await db.SaveChangesAsync(ct.IsCancellationRequested ? CancellationToken.None : ct);
     }
 
-    private async Task<string> Deliver(SecurityEmail email, string protectedToken, IServiceProvider services, CrisisDbContext db, CancellationToken ct)
+    private async Task<DeliveryResult> Deliver(SecurityEmail email, string protectedToken, IServiceProvider services, CrisisDbContext db, CancellationToken ct)
     {
         var config = services.GetRequiredService<IConfiguration>();
         var user = await db.Users.FindAsync([email.UserId], ct);
-        if (user == null || user.Disabled || string.IsNullOrWhiteSpace(user.Email)) return "Skipped";
-        if (config["Email:Provider"] == "Capture") return "Captured";
-        var key = config["Email:ApiKey"];
-        var sender = config["Email:Sender"];
-        if (config["Email:Provider"] != "Brevo" || string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(sender)
-            || !Uri.TryCreate(config["Email:PortalBaseUrl"], UriKind.Absolute, out var portal)
+        if (user == null || user.Disabled || string.IsNullOrWhiteSpace(user.Email)) return new("Skipped");
+        if (config["Email:Provider"] == "Capture") return new("Captured");
+        if (config["Email:Provider"] != "Brevo" || !Uri.TryCreate(config["Email:PortalBaseUrl"], UriKind.Absolute, out var portal)
             || !(portal.Scheme == Uri.UriSchemeHttps || (portal.Scheme == Uri.UriSchemeHttp && portal.IsLoopback)))
-            return "Failed";
+            return new("Failed", IntendedAddress: user.Email);
 
         (string Subject, string Text, string Html) content;
         var protection = services.GetRequiredService<IDataProtectionProvider>();
@@ -72,13 +74,19 @@ public sealed class SecurityEmailWorker(IServiceScopeFactory scopes, IHttpClient
                 var hasher = services.GetRequiredService<IPasswordHasher<AppUser>>();
                 if (!string.Equals(invitation.Email, user.Email, StringComparison.OrdinalIgnoreCase) || user.PasswordHash is null
                     || hasher.VerifyHashedPassword(user, user.PasswordHash, invitation.Password) == PasswordVerificationResult.Failed)
-                    return "Skipped";
+                    return new("Skipped", IntendedAddress: user.Email);
                 var workspace = await (from membership in db.Set<Membership>()
                                        join country in db.Set<Country>() on membership.CountryCode equals country.Code
                                        where membership.Id == invitation.MembershipId && membership.UserId == user.Id
                                        select new { membership.Role, country.Name }).SingleOrDefaultAsync(ct);
-                if (workspace is null) return "Skipped";
+                if (workspace is null) return new("Skipped", IntendedAddress: user.Email);
                 content = invitation.CreateContent(user.DisplayName, workspace.Role, workspace.Name, portal);
+            }
+            else if (email.Kind == SecurityEmailKind.Welcome)
+            {
+                var users = services.GetRequiredService<UserManager<AppUser>>();
+                var welcome = CitizenEmailContent.Welcome(user.Language, portal, await users.IsInRoleAsync(user, Roles.Donor));
+                content = (welcome.Subject, welcome.Text, welcome.Html);
             }
             else
             {
@@ -91,28 +99,10 @@ public sealed class SecurityEmailWorker(IServiceScopeFactory scopes, IHttpClient
         catch (Exception ex) when (ex is CryptographicException or JsonException)
         {
             logger.LogWarning("Could not read security email {EmailId} ({Type})", email.Id, ex.GetType().Name);
-            return "Failed";
+            return new("Failed", IntendedAddress: user.Email);
         }
 
         using var client = clients.CreateClient(ClientName);
-        using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email");
-        request.Headers.Add("api-key", key);
-        request.Content = JsonContent.Create(new
-        {
-            sender = new { name = "Surakuma", email = sender },
-            to = new[] { new { email = user.Email } },
-            subject = content.Subject,
-            textContent = content.Text,
-            htmlContent = content.Html
-        });
-        try
-        {
-            using var response = await client.SendAsync(request, ct);
-            return response.IsSuccessStatusCode ? "Sent" : "Failed";
-        }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
-        {
-            return "Review";
-        }
+        return await new EmailProvider(client, config).SendContentAsync(user.Email, content.Subject, content.Text, content.Html, email.Id, ct);
     }
 }

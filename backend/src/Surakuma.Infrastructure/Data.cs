@@ -56,6 +56,11 @@ public sealed class CrisisDbContext(DbContextOptions<CrisisDbContext> options) :
         }
         ConfigurePublicReferences(b);
         b.Entity<SecurityEmail>().Property(e => e.ProtectedToken).HasMaxLength(-1);
+        foreach (var entity in new[] { typeof(SecurityEmail), typeof(NotificationDelivery) })
+        {
+            b.Entity(entity).Property<string>(nameof(SecurityEmail.IntendedAddress)).HasMaxLength(256);
+            b.Entity(entity).Property<string>(nameof(SecurityEmail.DeliveryAddress)).HasMaxLength(256);
+        }
         b.Entity<Membership>().HasQueryFilter(m => !m.Suspended && m.Role != StaffRoles.Administrator
             && Users.Any(u => u.Id == m.UserId && !u.Disabled)
             && (m.Role == StaffRoles.CountryAdministrator || !Set<OrganisationCountry>().IgnoreQueryFilters().Any(link =>

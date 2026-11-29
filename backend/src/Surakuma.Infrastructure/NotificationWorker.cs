@@ -105,6 +105,9 @@ public sealed class NotificationWorker(IServiceScopeFactory scopeFactory, ILogge
         message.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Pow(2, message.Attempts) * 10);
         delivery.State = message.State;
         delivery.ProviderReference = result.Reference;
+        delivery.IntendedAddress = result.IntendedAddress;
+        delivery.DeliveryAddress = result.DeliveryAddress;
+        delivery.ProviderStatus = result.ProviderStatus;
         if (attempt != null) { attempt.State = message.State; attempt.Error = result.Error; attempt.ProviderReference = result.Reference; }
         await db.SaveChangesAsync(ct);
     }

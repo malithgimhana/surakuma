@@ -444,7 +444,7 @@ public sealed partial class OperationsController(Operations ops, AccessService a
     }
 
     [AllowAnonymous, EnableRateLimiting("maps"), HttpGet("maps/geocode")]
-    public async Task<IActionResult> Geocode(string query, CancellationToken ct, string countryCode = "LK")
+    public async Task<IActionResult> Geocode(string query, CancellationToken ct, string countryCode = "LK", [FromServices] IConfiguration? config = null)
     {
         if (string.IsNullOrWhiteSpace(query) || query.Length > 150 || countryCode is not ("LK" or "IN" or "NP"))
             return BadRequest();
@@ -455,8 +455,13 @@ public sealed partial class OperationsController(Operations ops, AccessService a
 
         var result = await maps.GeocodeAsync(query, ct, countryCode);
         if (result is not null)
+        {
             cache.Set(key, result, TimeSpan.FromHours(12));
-        return result is null ? StatusCode(503, new ProblemDetails { Title = "Location search unavailable. Enter a location or select a map point.", Status = 503 }) : Ok(result);
+            return Ok(result);
+        }
+        if (config?.GetValue<bool>("Assessment:FullIntegration") == true)
+            return Ok(LocalPlaceSearch.Search(query, countryCode, ct));
+        return StatusCode(503, new ProblemDetails { Title = "Location search unavailable. Enter a location or select a map point.", Status = 503 });
     }
     [EnableRateLimiting("maps"), HttpPost("maps/reverse-geocode")]
     public async Task<IActionResult> ReverseGeocode(ReverseGeocodeInput input, CancellationToken ct, string? countryCode = null)

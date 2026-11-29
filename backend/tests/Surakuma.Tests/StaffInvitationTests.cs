@@ -74,6 +74,38 @@ public sealed class StaffInvitationTests(ApiFixture fixture) : IClassFixture<Api
         using var reset = await browser.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email });
         Assert.Equal(HttpStatusCode.Accepted, reset.StatusCode);
         Assert.True(await db.Set<SecurityEmail>().AnyAsync(x => x.UserId == id && x.Kind == SecurityEmailKind.PasswordReset));
+
+        await worker.ProcessOne(default);
+        config["Assessment:FullIntegration"] = "true";
+        var syntheticEmail = $"new-citizen-{Guid.NewGuid():N}@surakuma.test";
+        using var registration = await browser.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            email = syntheticEmail, password, name = "Exercise Citizen", language = "en"
+        });
+        registration.EnsureSuccessStatusCode();
+        using var syntheticReset = await browser.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email = syntheticEmail });
+        Assert.Equal(HttpStatusCode.Accepted, syntheticReset.StatusCode);
+        await worker.ProcessOne(default);
+        await worker.ProcessOne(default);
+
+        Assert.Equal(2, transport.Messages.Count);
+        var audit = await db.Set<SecurityEmail>().AsNoTracking().SingleAsync(x => x.IntendedAddress == syntheticEmail && x.Kind == SecurityEmailKind.PasswordReset);
+        Assert.Equal("Skipped", audit.State);
+        Assert.Null(audit.DeliveryAddress);
+        Assert.Null(audit.ProviderStatus);
+        Assert.Null(audit.ProviderReference);
+        Assert.Empty(audit.ProtectedToken);
+
+        var realEmail = $"new-citizen-{Guid.NewGuid():N}@example.com";
+        using var realRegistration = await browser.PostAsJsonAsync("/api/v1/auth/register", new
+        {
+            email = realEmail, password, name = "Exercise Citizen", language = "en"
+        });
+        realRegistration.EnsureSuccessStatusCode();
+        await worker.ProcessOne(default);
+        var welcome = transport.Messages[2];
+        Assert.Equal("Welcome to Surakuma", welcome.GetProperty("subject").GetString());
+        Assert.Equal(realEmail, welcome.GetProperty("to")[0].GetProperty("email").GetString());
     }
 
     private sealed class BrevoTransport : HttpMessageHandler, IHttpClientFactory
@@ -90,7 +122,7 @@ public sealed class StaffInvitationTests(ApiFixture fixture) : IClassFixture<Api
         {
             Assert.Equal("https://api.brevo.com/v3/smtp/email", request.RequestUri?.AbsoluteUri);
             Messages.Add(await request.Content!.ReadFromJsonAsync<JsonElement>(cancellationToken));
-            return new HttpResponseMessage(HttpStatusCode.Created);
+            return new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(new { messageId = "accepted-invitation" }) };
         }
     }
 }

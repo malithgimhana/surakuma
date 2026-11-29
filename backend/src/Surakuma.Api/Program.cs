@@ -17,6 +17,9 @@ using Surakuma.Domain;
 using Surakuma.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+bool fullIntegration = builder.Configuration.GetValue<bool>("Assessment:FullIntegration");
+if (fullIntegration)
+    builder.Configuration.AddJsonFile("appsettings.Assessment.json", optional: false).AddEnvironmentVariables();
 var dataPath = Path.GetFullPath(builder.Configuration["Storage:DevelopmentDataPath"] ?? "../../data",
     builder.Environment.ContentRootPath);
 if (builder.Environment.IsDevelopment())
@@ -102,10 +105,12 @@ foreach (var task in AiProvider.Tasks)
             retries: Math.Clamp(settings.GetValue("Retries", task == "intake-category" ? 0 : 1), 0, 2),
             breakDuration: TimeSpan.FromSeconds(Math.Clamp(settings.GetValue("BreakSeconds", 30), 5, 300)));
 }
-builder.Services.AddHttpClient<EmailProvider>(c => c.Timeout = Timeout.InfiniteTimeSpan).AddHttpMessageHandler<ProviderObservationHandler>().AddSurakumaResilience(email: true);
-builder.Services.AddHttpClient(SecurityEmailWorker.ClientName, c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddHttpClient<EmailProvider>(c => c.Timeout = Timeout.InfiniteTimeSpan)
+    .RedactLoggedHeaders(["api-key"]).AddHttpMessageHandler<ProviderObservationHandler>().AddSurakumaResilience(email: true);
+builder.Services.AddHttpClient(SecurityEmailWorker.ClientName, c => c.Timeout = TimeSpan.FromSeconds(20)).RedactLoggedHeaders(["api-key"]);
 builder.Services.AddScoped<IEmailProvider>(sp => EmailProviderFactory.Create(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<EmailProvider>()));
-builder.Services.AddHttpClient<IMappingProvider, MappingProvider>(c => c.Timeout = Timeout.InfiniteTimeSpan).AddHttpMessageHandler<ProviderObservationHandler>().AddSurakumaResilience();
+builder.Services.AddHttpClient<IMappingProvider, MappingProvider>(c => c.Timeout = Timeout.InfiniteTimeSpan)
+    .RedactLoggedHeaders(["Authorization"]).AddHttpMessageHandler<ProviderObservationHandler>().AddSurakumaResilience();
 builder.Services.AddHostedService<NotificationWorker>();
 builder.Services.AddSingleton<BrowserPushSettings>();
 builder.Services.AddHttpClient(BrowserPushWorker.ClientName, c => c.Timeout = TimeSpan.FromSeconds(15))
@@ -134,6 +139,21 @@ builder.Services.AddRateLimiter(o =>
 });
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 5 * 1024 * 1024);
 var app = builder.Build();
+if (args.Contains("--setup-full-integration") || args.Contains("--check-full-integration") || args.Contains("--test-assessment-email") || args.Contains("--verify-assessment-email"))
+{
+    if (!fullIntegration || !app.Environment.IsDevelopment())
+        throw new InvalidOperationException("Use the Full Integration launcher for assessment commands.");
+    using var scope = app.Services.CreateScope();
+    if (args.Contains("--setup-full-integration"))
+        await AssessmentInstallation.SetupAsync(scope.ServiceProvider, app.Configuration);
+    else if (args.Contains("--test-assessment-email"))
+        Environment.ExitCode = await AssessmentHealth.TestEmailAsync(scope.ServiceProvider, app.Configuration);
+    else if (args.Contains("--verify-assessment-email"))
+        Environment.ExitCode = await AssessmentHealth.VerifyEmailAsync(scope.ServiceProvider, app.Configuration);
+    else
+        Environment.ExitCode = await AssessmentHealth.CheckAsync(scope.ServiceProvider, app.Configuration);
+    return;
+}
 bool assessment = args.Contains("--seed-assessment");
 bool setup = args.Contains("--setup");
 if (args.Contains("--migrate") || setup || assessment)
@@ -159,9 +179,11 @@ if (args.Contains("--migrate") || setup || assessment)
         var creator = db.GetService<IRelationalDatabaseCreator>();
         if (await creator.ExistsAsync())
         {
-            if (assessment || (await db.Database.GetPendingMigrationsAsync()).Any())
+            var pending = (await db.Database.GetPendingMigrationsAsync()).ToArray();
+            if (assessment || pending.Any(id => id != "20261129120000_AssessmentEmailRoutingAudit"))
                 throw new InvalidOperationException("Setup left the existing database unchanged. Use a new database name, or review the migrations and use the documented manual migration process.");
-            Console.WriteLine("Existing database is current. Setup left its records unchanged.");
+            if (pending.Length > 0) await db.Database.MigrateAsync();
+            Console.WriteLine("Existing database is current. Setup preserved its records.");
             return;
         }
         // CREATE DATABASE also rejects a name claimed after the existence check.

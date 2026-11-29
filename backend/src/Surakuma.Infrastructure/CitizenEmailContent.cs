@@ -5,6 +5,22 @@ namespace Surakuma.Infrastructure;
 
 public sealed record CitizenEmailContent(string Subject, string Text, string Html)
 {
+    public static CitizenEmailContent Welcome(string language, Uri portal, bool donor)
+    {
+        var (heading, message, signIn) = language switch
+        {
+            "si" => ("Surakuma වෙත සාදරයෙන් පිළිගනිමු", "ඔබගේ ගිණුම සූදානම්.", "Surakuma වෙත පිවිසෙන්න"),
+            "ta" => ("Surakuma உங்களை வரவேற்கிறது", "உங்கள் கணக்கு தயாராக உள்ளது.", "Surakuma இல் உள்நுழையவும்"),
+            "hi" => ("Surakuma में आपका स्वागत है", "आपका खाता तैयार है।", "Surakuma में साइन इन करें"),
+            "ne" => ("Surakuma मा स्वागत छ", "तपाईंको खाता तयार छ।", "Surakuma मा साइन इन गर्नुहोस्"),
+            _ => ("Welcome to Surakuma", "Your account is ready.", "Sign in to Surakuma")
+        };
+        var labels = CitizenEmailCopy.For(language);
+        var url = new Uri(portal, donor ? "/donation/login" : "/login").AbsoluteUri;
+        return new(heading, $"{heading}\n\n{message}\n\n{signIn}: {url}\n\nSurakuma · {labels.Footer}",
+            RenderRequestUpdate(language, labels, heading, heading, message, null, CitizenEmailCopy.Color(null), url, signIn));
+    }
+
     public static CitizenEmailContent Create(CitizenEmailUpdate update, string? portalBaseUrl)
     {
         var language = update.Language is "si" or "ta" or "hi" or "ne" ? update.Language : "en";

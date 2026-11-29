@@ -636,6 +636,9 @@ public sealed class OutboxMessage : Record
 }
 public sealed class NotificationDelivery : Record
 {
+    public string? IntendedAddress { get; set; }
+    public string? DeliveryAddress { get; set; }
+    public int? ProviderStatus { get; set; }
     public Guid EventId
     {
         get; set;

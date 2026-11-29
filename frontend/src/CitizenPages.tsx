@@ -35,7 +35,7 @@ import {
 import { api, errorMessage, get } from './api';
 import { landing, loginDestination, useAuth } from './auth';
 import { coordinatorPath, donorWorkspace, notificationInboxRole, shelterPath } from './countryScope';
-import { locationSearchSchema, type LocationResult } from './locationSearch';
+import { bundledLocation, locationSearchSchema, type LocationResult } from './locationSearch';
 import {
   Badge,
   Button,
@@ -690,7 +690,7 @@ function RequestWizard({ country, user, requestedCategory, saved, draftKey, look
         setGeoMessage('locationSearchUnavailable');
         return;
       }
-      applyLocationMatches(parsed.data.features, true, getValues('latitude') === latitude &&
+      applyLocationMatches(parsed.data.features, true, !parsed.data.features.some(bundledLocation) && getValues('latitude') === latitude &&
         getValues('longitude') === longitude && getValues('locationText') === locationText);
     } catch {
       setGeoMessage('locationSearchUnavailable');
@@ -1068,7 +1068,7 @@ function RequestWizard({ country, user, requestedCategory, saved, draftKey, look
                   key={index}
                   onClick={() => selectLocationResult(r, !reverseResults)}
                 >
-                  {r.properties.label}
+                  {r.properties.label}{bundledLocation(r) && ` (${t('bundledPlace')})`}
                 </button>
               ))}
               <MapView

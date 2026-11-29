@@ -63,10 +63,9 @@ test('citizen submits, staff review AI, logistics deliver partial aid and close 
   await page.goto(`/staff/cases/${id}`);
   await page.getByRole('button', { name: 'Begin review', exact: true }).click();
   const items = page.getByRole('dialog', { name: 'Review requested items' });
-  await items.getByRole('button', { name: 'Add case item' }).click();
-  await items.getByLabel('Item name', { exact: true }).fill('Dry rations');
-  await items.getByLabel('Unit', { exact: true }).selectOption('packs');
-  await items.getByLabel('Required quantity', { exact: true }).fill('10');
+  await expect(items.getByLabel('Item name', { exact: true })).toHaveValue('Dry rations');
+  await expect(items.getByLabel('Unit', { exact: true })).toHaveValue('packs');
+  await expect(items.getByLabel('Required quantity', { exact: true })).toHaveValue('10');
   await items.getByLabel('Approved quantity', { exact: true }).fill('10');
   await items.getByRole('button', { name: 'Save reviewed items' }).click();
   await expect(items).toBeHidden();

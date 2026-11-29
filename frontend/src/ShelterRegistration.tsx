@@ -9,7 +9,7 @@ import { Button, Card, Empty, ErrorState, Field, PageHeader } from './components
 import { isShelterWorkspace, shelterPath } from './countryScope';
 import { countryPath } from './crisisOperationsApi';
 import { AssignedCountry, RegionField, useCountry, useDivisions } from './geography';
-import { locationSearchSchema, type LocationResult } from './locationSearch';
+import { bundledLocation, locationSearchSchema, type LocationResult } from './locationSearch';
 import { countryMapCenters, MapView } from './MapView';
 import type { Shelter } from './types';
 import './resource-location-fields.css';
@@ -376,7 +376,7 @@ function RegistrationWizard({ country }: { country: string }) {
                       {addressSearch.data.map((result, index) => (
                         <li key={index}>
                           <Button type="button" variant="secondary" onClick={() => selectLocation(result)}>
-                            {result.properties.label}
+                            {result.properties.label}{bundledLocation(result) && ` (${t('bundledPlace')})`}
                           </Button>
                         </li>
                       ))}
