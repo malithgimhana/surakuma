@@ -20,9 +20,10 @@ test('administrator sees truthful integration modes and responsive queue status'
   await expect(page.getByRole('region', { name: 'Email notifications' })).toContainText(
     'No email is sent.',
   );
-  await expect(
-    page.getByRole('region', { name: 'Location search & driving routes' }),
-  ).toContainText('Unavailable');
+  const mapping = page.getByRole('region', { name: 'Location search & driving routes' });
+  await expect(mapping.getByText('Local search', { exact: true })).toBeVisible();
+  await expect(mapping.getByText('GeoNames', { exact: true })).toBeVisible();
+  await expect(mapping).toContainText('Reverse geocoding and driving routes need the online provider.');
   await page.getByRole('button', { name: 'Refresh status' }).click();
   await expect(page.getByRole('button', { name: 'Refresh status' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Notification queue' })).toBeVisible();

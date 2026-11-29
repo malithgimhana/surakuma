@@ -1,0 +1,781 @@
+{
+  "date": "2026-11-29",
+  "baselineCommit": "2b6b6e64dde95d4bf4132a68e45077b3328c281f",
+  "browser": "Microsoft Edge",
+  "runs": {
+    "baseline": {
+      "startedAtUtc": "2026-11-29T09:37:29.269Z",
+      "durationMs": 422195,
+      "passed": 60,
+      "failed": 3,
+      "skipped": 0,
+      "tests": [
+        {
+          "file": "frontend/e2e/acceptance.spec.ts",
+          "title": "public homepage and Sinhala mobile navigation",
+          "status": "passed",
+          "durationMs": 23243
+        },
+        {
+          "file": "frontend/e2e/acceptance.spec.ts",
+          "title": "citizen submits, staff review AI, logistics deliver partial aid and close the case",
+          "status": "failed",
+          "durationMs": 12359
+        },
+        {
+          "file": "frontend/e2e/admin-system.spec.ts",
+          "title": "administrator sees truthful integration modes and responsive queue status",
+          "status": "failed",
+          "durationMs": 8516
+        },
+        {
+          "file": "frontend/e2e/case-manager-workspace.spec.ts",
+          "title": "case manager workspace follows the assigned country and supports review on desktop and mobile",
+          "status": "passed",
+          "durationMs": 20253
+        },
+        {
+          "file": "frontend/e2e/citizen-accessibility.spec.ts",
+          "title": "mobile citizen form supports three languages and accessible fields",
+          "status": "passed",
+          "durationMs": 4823
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 320px",
+          "status": "passed",
+          "durationMs": 2667
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 375px",
+          "status": "passed",
+          "durationMs": 2470
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 390px",
+          "status": "passed",
+          "durationMs": 4384
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 768px",
+          "status": "passed",
+          "durationMs": 2079
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 1280px",
+          "status": "passed",
+          "durationMs": 2114
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Shelter shortcut offers both drafts, preserves the food draft and isolates country changes",
+          "status": "passed",
+          "durationMs": 5899
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Request filters, shelter zero-results, alerts and profile use the workspace routes",
+          "status": "passed",
+          "durationMs": 4446
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "A valid replacement photo survives real fulfilment, tracking and feedback handoffs",
+          "status": "passed",
+          "durationMs": 25347
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen workspace text follows the supported language choices",
+          "status": "passed",
+          "durationMs": 1253
+        },
+        {
+          "file": "frontend/e2e/coursework-live.spec.ts",
+          "title": "donor and funding administrator record a pledge, verify a receipt and show reconciled totals",
+          "status": "passed",
+          "durationMs": 13680
+        },
+        {
+          "file": "frontend/e2e/coursework-live.spec.ts",
+          "title": "funding officer manages campaigns within the assigned country",
+          "status": "passed",
+          "durationMs": 3350
+        },
+        {
+          "file": "frontend/e2e/crisis-coordinator-workspace.spec.ts",
+          "title": "Crisis Coordinator workspace connects all seven pages to the controlled backend",
+          "status": "passed",
+          "durationMs": 10792
+        },
+        {
+          "file": "frontend/e2e/dark-mode-contrast.spec.ts",
+          "title": "dark mode keeps request and staff screens readable",
+          "status": "passed",
+          "durationMs": 9932
+        },
+        {
+          "file": "frontend/e2e/donor-workspace.spec.ts",
+          "title": "individual donors follow pledge status, spending and reports across their workspace",
+          "status": "passed",
+          "durationMs": 2933
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "funding officers stay in the shared staff layout from the sidebar and old bookmarks",
+          "status": "passed",
+          "durationMs": 5113
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "an account with both roles keeps citizen access and saves funding contact details without household fields",
+          "status": "passed",
+          "durationMs": 2452
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "a selected campaign carries through the funding workflow and keeps material records separate",
+          "status": "passed",
+          "durationMs": 4344
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "real three-country submission, scoped triage, allocation and delivery",
+          "status": "passed",
+          "durationMs": 36110
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "volunteer reports, partner assignments and independent alert review work in their own workspaces",
+          "status": "passed",
+          "durationMs": 17796
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "country administrator sees only authorised reporting and cannot verify partners",
+          "status": "passed",
+          "durationMs": 7354
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "country selection resets public information and scopes crisis and country administration forms",
+          "status": "passed",
+          "durationMs": 3895
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "Administrator can navigate the admin sidebar and keep the correct item selected",
+          "status": "passed",
+          "durationMs": 3225
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "CountryAdministrator can navigate the admin sidebar and keep the correct item selected",
+          "status": "passed",
+          "durationMs": 3091
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "Overview switches countries and refreshes its authorized dashboard data",
+          "status": "passed",
+          "durationMs": 2580
+        },
+        {
+          "file": "frontend/e2e/keyboard-text.spec.ts",
+          "title": "public skip link and login controls support keyboard navigation and enlarged text",
+          "status": "passed",
+          "durationMs": 2325
+        },
+        {
+          "file": "frontend/e2e/mapping-provider-live.spec.ts",
+          "title": "mapping provider returns public landmark results or an explicit manual fallback",
+          "status": "failed",
+          "durationMs": 11
+        },
+        {
+          "file": "frontend/e2e/request-intelligence.spec.ts",
+          "title": "a medical request keeps its Critical priority when automated assessment is unavailable",
+          "status": "passed",
+          "durationMs": 9476
+        },
+        {
+          "file": "frontend/e2e/request-intelligence.spec.ts",
+          "title": "request intelligence runs after submission and a case manager reviews the result",
+          "status": "passed",
+          "durationMs": 2428
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "shows category-specific resource units in the logistics inventory",
+          "status": "passed",
+          "durationMs": 1815
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "20 L request leaves 5 L outstanding after delivering stock recorded in l",
+          "status": "passed",
+          "durationMs": 8415
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "20 L request leaves 5 L outstanding after delivering stock recorded in ml",
+          "status": "passed",
+          "durationMs": 8436
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "help me choose suggests a category and carries the description into the form",
+          "status": "passed",
+          "durationMs": 2300
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "help me choose recognises Sinhala food and water needs when the API route is unavailable",
+          "status": "passed",
+          "durationMs": 4428
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "service access publishes a centre and sends a citizen to the correct form",
+          "status": "passed",
+          "durationMs": 12744
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "service access saves a volunteer availability window through the profile",
+          "status": "passed",
+          "durationMs": 8345
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Transportation intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 14052
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Accessibility intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 5735
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Shelter intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 5321
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Other intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 5632
+        },
+        {
+          "file": "frontend/e2e/shelter-placement-live.spec.ts",
+          "title": "shelter staff reserve, check in and check out a household and the citizen sees each change",
+          "status": "passed",
+          "durationMs": 6723
+        },
+        {
+          "file": "frontend/e2e/shelter-workspace.spec.ts",
+          "title": "Shelter Administrator views, reviews and registers shelters and tracks supplies in the assigned country",
+          "status": "passed",
+          "durationMs": 5272
+        },
+        {
+          "file": "frontend/e2e/shelter-workspace.spec.ts",
+          "title": "shows overview errors, empty state and mobile layout without horizontal page overflow",
+          "status": "passed",
+          "durationMs": 2442
+        },
+        {
+          "file": "frontend/e2e/swagger.spec.ts",
+          "title": "Swagger executes the public shelter endpoint and returns HTTP 200",
+          "status": "passed",
+          "durationMs": 1735
+        },
+        {
+          "file": "frontend/e2e/swagger.spec.ts",
+          "title": "Swagger readiness returns HTTP 200 for the isolated SQL database",
+          "status": "passed",
+          "durationMs": 1345
+        },
+        {
+          "file": "frontend/e2e/visual.spec.ts",
+          "title": "responsive public layouts and core accessibility",
+          "status": "passed",
+          "durationMs": 4222
+        },
+        {
+          "file": "frontend/e2e/volunteer-coordinator-workspace.spec.ts",
+          "title": "runs the coordinator and volunteer workflow against the API",
+          "status": "passed",
+          "durationMs": 18322
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Citizen workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1705
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Case Manager workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 2279
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Emergency Coordinator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1900
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Logistics workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1644
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Shelter Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1654
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Volunteer Coordinator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 3525
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Volunteer workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1611
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Donor workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1626
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Funding Officer workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1508
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Partner workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1780
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Country Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1690
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "System Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1870
+        }
+      ]
+    },
+    "corrected": {
+      "startedAtUtc": "2026-11-29T09:49:44.890Z",
+      "durationMs": 280546,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "file": "frontend/e2e/acceptance.spec.ts",
+          "title": "public homepage and Sinhala mobile navigation",
+          "status": "passed",
+          "durationMs": 2024
+        },
+        {
+          "file": "frontend/e2e/acceptance.spec.ts",
+          "title": "citizen submits, staff review AI, logistics deliver partial aid and close the case",
+          "status": "passed",
+          "durationMs": 18067
+        },
+        {
+          "file": "frontend/e2e/admin-system.spec.ts",
+          "title": "administrator sees truthful integration modes and responsive queue status",
+          "status": "passed",
+          "durationMs": 1774
+        },
+        {
+          "file": "frontend/e2e/case-manager-workspace.spec.ts",
+          "title": "case manager workspace follows the assigned country and supports review on desktop and mobile",
+          "status": "passed",
+          "durationMs": 13145
+        },
+        {
+          "file": "frontend/e2e/citizen-accessibility.spec.ts",
+          "title": "mobile citizen form supports three languages and accessible fields",
+          "status": "passed",
+          "durationMs": 3184
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 320px",
+          "status": "passed",
+          "durationMs": 1958
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 375px",
+          "status": "passed",
+          "durationMs": 1859
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 390px",
+          "status": "passed",
+          "durationMs": 1778
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 768px",
+          "status": "passed",
+          "durationMs": 1801
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen layout, drawer and wizard focus at 1280px",
+          "status": "passed",
+          "durationMs": 2460
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Shelter shortcut offers both drafts, preserves the food draft and isolates country changes",
+          "status": "passed",
+          "durationMs": 4267
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Request filters, shelter zero-results, alerts and profile use the workspace routes",
+          "status": "passed",
+          "durationMs": 2149
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "A valid replacement photo survives real fulfilment, tracking and feedback handoffs",
+          "status": "passed",
+          "durationMs": 22135
+        },
+        {
+          "file": "frontend/e2e/citizen-workspace.spec.ts",
+          "title": "Citizen workspace text follows the supported language choices",
+          "status": "passed",
+          "durationMs": 1113
+        },
+        {
+          "file": "frontend/e2e/coursework-live.spec.ts",
+          "title": "donor and funding administrator record a pledge, verify a receipt and show reconciled totals",
+          "status": "passed",
+          "durationMs": 9941
+        },
+        {
+          "file": "frontend/e2e/coursework-live.spec.ts",
+          "title": "funding officer manages campaigns within the assigned country",
+          "status": "passed",
+          "durationMs": 2064
+        },
+        {
+          "file": "frontend/e2e/crisis-coordinator-workspace.spec.ts",
+          "title": "Crisis Coordinator workspace connects all seven pages to the controlled backend",
+          "status": "passed",
+          "durationMs": 9051
+        },
+        {
+          "file": "frontend/e2e/dark-mode-contrast.spec.ts",
+          "title": "dark mode keeps request and staff screens readable",
+          "status": "passed",
+          "durationMs": 5150
+        },
+        {
+          "file": "frontend/e2e/donor-workspace.spec.ts",
+          "title": "individual donors follow pledge status, spending and reports across their workspace",
+          "status": "passed",
+          "durationMs": 2709
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "funding officers stay in the shared staff layout from the sidebar and old bookmarks",
+          "status": "passed",
+          "durationMs": 3705
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "an account with both roles keeps citizen access and saves funding contact details without household fields",
+          "status": "passed",
+          "durationMs": 2277
+        },
+        {
+          "file": "frontend/e2e/funding-account-routing.spec.ts",
+          "title": "a selected campaign carries through the funding workflow and keeps material records separate",
+          "status": "passed",
+          "durationMs": 3637
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "real three-country submission, scoped triage, allocation and delivery",
+          "status": "passed",
+          "durationMs": 23638
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "volunteer reports, partner assignments and independent alert review work in their own workspaces",
+          "status": "passed",
+          "durationMs": 8232
+        },
+        {
+          "file": "frontend/e2e/international-live.spec.ts",
+          "title": "country administrator sees only authorised reporting and cannot verify partners",
+          "status": "passed",
+          "durationMs": 6063
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "country selection resets public information and scopes crisis and country administration forms",
+          "status": "passed",
+          "durationMs": 3718
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "Administrator can navigate the admin sidebar and keep the correct item selected",
+          "status": "passed",
+          "durationMs": 2876
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "CountryAdministrator can navigate the admin sidebar and keep the correct item selected",
+          "status": "passed",
+          "durationMs": 2829
+        },
+        {
+          "file": "frontend/e2e/international.spec.ts",
+          "title": "Overview switches countries and refreshes its authorized dashboard data",
+          "status": "passed",
+          "durationMs": 2345
+        },
+        {
+          "file": "frontend/e2e/keyboard-text.spec.ts",
+          "title": "public skip link and login controls support keyboard navigation and enlarged text",
+          "status": "passed",
+          "durationMs": 1599
+        },
+        {
+          "file": "frontend/e2e/mapping-provider-live.spec.ts",
+          "title": "mapping provider supports live landmarks or offline place-name search",
+          "status": "passed",
+          "durationMs": 182
+        },
+        {
+          "file": "frontend/e2e/request-intelligence.spec.ts",
+          "title": "a medical request keeps its Critical priority when automated assessment is unavailable",
+          "status": "passed",
+          "durationMs": 3823
+        },
+        {
+          "file": "frontend/e2e/request-intelligence.spec.ts",
+          "title": "request intelligence runs after submission and a case manager reviews the result",
+          "status": "passed",
+          "durationMs": 2096
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "shows category-specific resource units in the logistics inventory",
+          "status": "passed",
+          "durationMs": 1339
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "20 L request leaves 5 L outstanding after delivering stock recorded in l",
+          "status": "passed",
+          "durationMs": 7735
+        },
+        {
+          "file": "frontend/e2e/resource-measurement.spec.ts",
+          "title": "20 L request leaves 5 L outstanding after delivering stock recorded in ml",
+          "status": "passed",
+          "durationMs": 7795
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "help me choose suggests a category and carries the description into the form",
+          "status": "passed",
+          "durationMs": 2130
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "help me choose recognises Sinhala food and water needs when the API route is unavailable",
+          "status": "passed",
+          "durationMs": 1490
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "service access publishes a centre and sends a citizen to the correct form",
+          "status": "passed",
+          "durationMs": 5151
+        },
+        {
+          "file": "frontend/e2e/service-access.spec.ts",
+          "title": "service access saves a volunteer availability window through the profile",
+          "status": "passed",
+          "durationMs": 2919
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Transportation intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 4743
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Accessibility intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 4932
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Shelter intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 4735
+        },
+        {
+          "file": "frontend/e2e/service-intake.spec.ts",
+          "title": "Other intake answers reach the assigned case manager",
+          "status": "passed",
+          "durationMs": 5072
+        },
+        {
+          "file": "frontend/e2e/shelter-placement-live.spec.ts",
+          "title": "shelter staff reserve, check in and check out a household and the citizen sees each change",
+          "status": "passed",
+          "durationMs": 6336
+        },
+        {
+          "file": "frontend/e2e/shelter-workspace.spec.ts",
+          "title": "Shelter Administrator views, reviews and registers shelters and tracks supplies in the assigned country",
+          "status": "passed",
+          "durationMs": 3381
+        },
+        {
+          "file": "frontend/e2e/shelter-workspace.spec.ts",
+          "title": "shows overview errors, empty state and mobile layout without horizontal page overflow",
+          "status": "passed",
+          "durationMs": 2338
+        },
+        {
+          "file": "frontend/e2e/swagger.spec.ts",
+          "title": "Swagger executes the public shelter endpoint and returns HTTP 200",
+          "status": "passed",
+          "durationMs": 1399
+        },
+        {
+          "file": "frontend/e2e/swagger.spec.ts",
+          "title": "Swagger readiness returns HTTP 200 for the isolated SQL database",
+          "status": "passed",
+          "durationMs": 1343
+        },
+        {
+          "file": "frontend/e2e/visual.spec.ts",
+          "title": "responsive public layouts and core accessibility",
+          "status": "passed",
+          "durationMs": 3512
+        },
+        {
+          "file": "frontend/e2e/volunteer-coordinator-workspace.spec.ts",
+          "title": "runs the coordinator and volunteer workflow against the API",
+          "status": "passed",
+          "durationMs": 17917
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Citizen workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1531
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Case Manager workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1567
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Emergency Coordinator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1525
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Logistics workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1533
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Shelter Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1456
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Volunteer Coordinator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1566
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Volunteer workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1493
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Donor workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1729
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Funding Officer workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1783
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Partner workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1793
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "Country Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1493
+        },
+        {
+          "file": "frontend/e2e/workspace-responsive-live.spec.ts",
+          "title": "System Administrator workspace supports desktop, tablet and keyboard navigation on mobile",
+          "status": "passed",
+          "durationMs": 1543
+        }
+      ]
+    }
+  }
+}
