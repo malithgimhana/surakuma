@@ -13,7 +13,7 @@ public sealed class SystemConfigurationTests
         var status = IntegrationConfiguration.Describe(config);
         Assert.Equal("Fallback", status.Single(x => x.Id == "ai").State);
         Assert.Equal("Capture", status.Single(x => x.Id == "email").State);
-        Assert.Equal("Unavailable", status.Single(x => x.Id == "mapping").State);
+        Assert.Equal("Local search", status.Single(x => x.Id == "mapping").State);
         Assert.Contains("Ai__OpenAiApiKey", status.Single(x => x.Id == "ai").MissingSettings);
     }
 

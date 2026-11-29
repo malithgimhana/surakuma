@@ -63,7 +63,7 @@ flowchart LR
 | 💰 | **Donors and funding** | Campaigns, pledges, receipts, allocations, expenses |
 | 🚨 | **Public alerts** | Country-specific alerts with translations and a review workflow |
 | 🤖 | **AI decision support** | Request classification, priority, duplicate detection, resource, shelter and volunteer ranking, demand forecasts, anomaly flags, multilingual drafts, crisis briefings |
-| 🗺️ | **Maps** | Leaflet and OpenStreetMap; optional geocoding and routes via openrouteservice |
+| 🗺️ | **Maps** | Leaflet and OpenStreetMap, bundled place-name search, optional online geocoding and driving routes |
 | 🔔 | **Notifications** | In-app, email (Brevo or local capture), optional browser push |
 | 📊 | **Reports and audit** | Scoped dashboards, CSV and PDF export, recorded audit history |
 | 🔐 | **Role-based access** | 12 roles, scoped by country, organisation, crisis or depot |
@@ -118,6 +118,14 @@ git clone https://github.com/malithgimhana/surakuma.git
 Set-Location surakuma
 ```
 
+#### Start with your own local database
+
+From the repository folder, run the following command in PowerShell 7. It restores dependencies, prepares `Surakuma_Development` on your PC and starts the website. Open the URL printed by the launcher. On later runs, omit `-Setup`. A new database contains reference data and roles. Citizens and donors can register from the website.
+
+```powershell
+.\scripts\Start-Surakuma.ps1 -Setup
+```
+
 #### Use the prepared database and listed test accounts
 
 For a new installation, first restore the supplied database backup as `Surakuma` on `(localdb)\MSSQLLocalDB`. If that database is already restored, go straight to the commands below. From the repository folder, run:
@@ -166,7 +174,7 @@ This runs the xUnit backend tests against disposable SQL Server databases, the p
  
 ## ⚙️ Configuration
  
-Surakuma runs locally **without any configuration**. The defaults use a local SQL Server database, rule-based AI and captured (not sent) emails. Change a setting only when you need a real integration or a different database.
+Surakuma runs locally **without any configuration**. Each PC uses its own SQL Server database. Local triage scoring and place-name search work without provider keys. OpenAI assessment and Brevo delivery require configured credentials. Change a setting only when you need a real integration or a different database.
  
 **How to set a value:** use an environment variable before starting the API (`__` means nesting, for example `$env:Ai__OpenAiApiKey = '...'`), or add it to the git-ignored `backend/data/development-settings.json` (template: [`backend/development-settings.example.json`](backend/development-settings.example.json)). Environment variables take precedence. Never commit API keys.
  
@@ -178,16 +186,20 @@ Surakuma runs locally **without any configuration**. The defaults use a local SQ
 | `Jwt__Key` | generated automatically on first local run | Token signing key. Set it explicitly outside local development |
 | `Jwt__Issuer`, `Jwt__Audience` | `Surakuma`, `Surakuma.Client` | Token validation |
 | `Cors__Origins` | `http://localhost:5173` and `127.0.0.1` variants | Browser origins allowed to call the API |
-| `Email__Provider` | `Capture` locally | `Brevo` sends real email. Also set `Email__ApiKey` and `Email__Sender` |
+| `Email__Provider` | `Brevo` (assessment mode uses `Capture`) | `Brevo` sends real email. Also set `Email__ApiKey` and `Email__Sender` |
 | `Email__PortalBaseUrl` | `http://localhost:5173` | Link base used in emails |
 | `Ai__OpenAiApiKey` | empty | Enables OpenAI features. Without it, AI runs on local rules |
 | `Ai__OpenAiModel` | `gpt-6-luna` | OpenAI text model |
 | `Ai__Tasks__triage__Provider`, `Ai__Tasks__embedding__Provider` | `Rules` locally | Keeps request classification and duplicate detection local |
-| `Mapping__ApiKey` | empty | openrouteservice key for location search and routes |
+| `Mapping__ApiKey` | empty | openrouteservice key for online geocoding and driving routes |
 | `BrowserPush__PublicKey`, `BrowserPush__PrivateKey`, `BrowserPush__Subject` | empty | VAPID keys for optional browser push |
 | `RateLimits__AuthPermitLimit` | `20` per minute | Sign-in rate limit |
 | `RateLimits__GlobalPermitLimit` | `240` | Global per-IP request limit |
  
+#### Location search without a key
+
+Choose the matching country and try **Colombo Fort Railway Station**, **New Delhi** or **Kathmandu**. Local results cover selected named settlements, administrative areas and landmarks. Check the label and pin before submitting a request. The index contains names, aliases and coordinates adapted from the [GeoNames country extracts](https://www.geonames.org/export/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ### Frontend settings
  
 | Setting | Default | Purpose |
@@ -278,7 +290,7 @@ Rate limits (per IP): 240 requests globally, 20 per minute on auth, 30 per minut
 | Coverage | Country services exist for Sri Lanka, India and Nepal. The demo scenario is Sri Lanka only. |
 | AI | Advisory only. OpenAI features need an API key, access to the configured models and feature flags. Locally everything runs on rules. Forecasts are withheld when data is sparse. |
 | Payments | No online payment processing. Funding receipts are recorded manually from external transactions. |
-| Maps and email | Without a mapping key, location search and routes are unavailable (manual entry still works). With email capture, no real email is sent. |
+| Maps and email | Offline search covers places in the bundled index. Reverse geocoding and driving routes require a mapping key. Real email delivery requires Brevo credentials and a verified sender. |
 | Deployment | CI ends at a build artifact. CORS and allowed hosts are limited to localhost, and background workers run inside the API process. |
 | Testing | Playwright browser tests are not part of CI. |
  

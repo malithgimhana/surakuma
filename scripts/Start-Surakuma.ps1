@@ -5,6 +5,7 @@ param(
     [ValidatePattern('^[A-Za-z0-9_]{1,100}$')][string]$Database = 'Surakuma_Development',
     [ValidateRange(1024, 65535)][int]$ApiPort = 7043,
     [ValidateRange(1024, 65535)][int]$WebPort = 5173,
+    [switch]$Setup,
     [switch]$CheckOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -18,6 +19,10 @@ foreach ($port in @($ApiPort, $WebPort)) {
 
 $tools = Get-SurakumaTools
 $assessment = $Database.StartsWith('Surakuma_Assessment_', [StringComparison]::OrdinalIgnoreCase)
+if ($Setup) {
+    if ($assessment) { throw 'Use Setup.ps1 -Assessment to create a fresh assessment database, then run the startup command it prints.' }
+    & (Join-Path $PSScriptRoot 'Setup.ps1') -LocalDbInstance $LocalDbInstance -Database $Database
+}
 $apiSettings = Get-SurakumaEnvironment $LocalDbInstance $Database $assessment
 if ($assessment -and !(Test-Path -LiteralPath (Join-Path $apiSettings.Storage__DevelopmentDataPath 'ASSESSMENT-ACCESS-PRIVATE.md') -PathType Leaf)) {
     throw 'Assessment logins are missing from this checkout. Use the database name printed by Setup.ps1 -Assessment.'

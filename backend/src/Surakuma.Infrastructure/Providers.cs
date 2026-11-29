@@ -97,7 +97,9 @@ public sealed class MappingProvider(HttpClient http, IConfiguration config) : IM
         }
     }
     public Task<object?> GeocodeAsync(string query, CancellationToken ct, string countryCode = "LK")
-        => Get("https://api.heigit.org/pelias/v1/search?boundary.country=" + Alpha3(countryCode) + "&size=5&text=" + Uri.EscapeDataString(query), ct);
+        => string.IsNullOrWhiteSpace(config["Mapping:ApiKey"])
+            ? Task.FromResult<object?>(LocalPlaceSearch.Search(query, countryCode, ct))
+            : Get("https://api.heigit.org/pelias/v1/search?boundary.country=" + Alpha3(countryCode) + "&size=5&text=" + Uri.EscapeDataString(query), ct);
     public Task<object?> ReverseGeocodeAsync(double latitude, double longitude, CancellationToken ct, string? countryCode = null)
         => Get(FormattableString.Invariant($"https://api.heigit.org/pelias/v1/reverse?point.lat={latitude}&point.lon={longitude}&size=5") +
             (countryCode == null ? "" : "&boundary.country=" + Alpha3(countryCode)), ct);

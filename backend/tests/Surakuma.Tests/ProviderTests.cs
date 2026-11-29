@@ -90,6 +90,24 @@ public sealed class ProviderTests
         Assert.Equal("https://api.heigit.org" + pathAndQuery, handler.Uri!.AbsoluteUri);
         Assert.Equal("example+/key==", handler.Authorization);
     }
+    [Theory]
+    [InlineData("LK", "Colombo Fort Railway Station", "Fort Station")]
+    [InlineData("IN", "New Delhi", "New Delhi")]
+    [InlineData("NP", "Kathmandu", "Kathmandu")]
+    public async Task OfflineSearchFindsPublicPlacesInTheSelectedCountry(string country, string query, string expected)
+    {
+        var handler = new CaptureMappingHandler();
+        using var http = new HttpClient(handler);
+        var provider = new MappingProvider(http, Config());
+        var response = JsonSerializer.SerializeToElement(await provider.GeocodeAsync(query, default, country));
+        var first = response.GetProperty("features")[0];
+        Assert.StartsWith(expected, first.GetProperty("properties").GetProperty("label").GetString());
+        Assert.Equal(2, first.GetProperty("geometry").GetProperty("coordinates").GetArrayLength());
+        Assert.Null(handler.Uri);
+        var unknown = JsonSerializer.SerializeToElement(await provider.GeocodeAsync("no-such-place-987654321", default, country));
+        Assert.Equal(0, unknown.GetProperty("features").GetArrayLength());
+    }
+
     [Fact]
     public async Task ReverseGeocodingWithoutKeyDoesNotContactProvider()
     {

@@ -22,6 +22,7 @@ export interface SystemStatus {
 export const serviceIcons = { ai: Sparkles, email: Mail, mapping: MapPin };
 export const stateTones: Record<string, string> = {
   Configured: 'blue',
+  'Local search': 'blue',
   Capture: 'blue',
   Fallback: 'amber',
   Incomplete: 'amber',
@@ -31,7 +32,7 @@ export const stateTones: Record<string, string> = {
 const serviceNotes: Record<string, Record<string, string>> = {
   ai: { Fallback: '' },
   email: { Configured: 'Sender verification and a live test are still needed.' },
-  mapping: { Unavailable: 'Manual location entry and online map tiles remain available.' },
+  mapping: { 'Local search': 'Place-name search works offline. Reverse geocoding and driving routes need the online provider.', Unavailable: 'Manual location entry and online map tiles remain available.' },
 };
 
 export function SystemReadiness() {

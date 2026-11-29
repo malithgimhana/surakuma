@@ -32,9 +32,9 @@ public static class IntegrationConfiguration
                     : emailMissing.Count > 0 ? "Brevo cannot send until credentials and a verified sender are configured."
                     : "Credentials and sender are configured. Sender verification and an authorised test delivery still need verification.",
                 emailMode == "Brevo" ? emailMissing.ToArray() : emailMode == "Capture" ? [] : ["Email__Provider"]),
-            new("mapping", "Location search & driving routes", "openrouteservice", mapKey ? "Configured" : "Unavailable",
+            new("mapping", "Location search & driving routes", mapKey ? "openrouteservice" : "GeoNames", mapKey ? "Configured" : "Local search",
                 mapKey ? "Credentials are configured. Live search and route results still need verification in the selected country. Routes require staff safety judgement."
-                    : "Search and routing are unavailable. Manual location entry and online OpenStreetMap tiles remain available.",
+                    : "Bundled places can be searched locally. Reverse geocoding and driving routes require a mapping key.",
                 mapKey ? [] : ["Mapping__ApiKey"])
         ];
     }
