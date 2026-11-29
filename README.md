@@ -118,32 +118,53 @@ git clone https://github.com/malithgimhana/surakuma.git
 Set-Location surakuma
 ```
 
-#### Start with your own local database
+#### Update an existing checkout
 
-From the repository folder, run the following command in PowerShell 7. It restores dependencies, prepares `Surakuma_Development` on your PC and starts the website. Open the URL printed by the launcher. On later runs, omit `-Setup`. A new database contains reference data and roles. Citizens and donors can register from the website.
+Stop the running launcher with **Ctrl+C**. From the `surakuma` folder on `main`, pull the update:
 
 ```powershell
-.\scripts\Start-Surakuma.ps1 -Setup
+git pull --ff-only origin main
 ```
+
+Then run the `-Setup` command below for **local development, Full Integration or the prepared database**, depending on your installation. This refreshes dependencies and checks the selected database. For routine restarts between updates, omit `-Setup`.
+
+#### Start with your own local database
+
+This prepares `Surakuma_Development` on your PC and starts the website. A fresh database contains reference data and roles. Citizens and donors can register from the website.
+
+```powershell
+.\scripts\Start-Surakuma.ps1 -Setup -Local
+```
+
+#### Start Full Integration for assessment
+
+This prepares `Surakuma_Assessment_Full` with synthetic users and exercise data for Sri Lanka, India and Nepal. Repeat setup preserves the existing assessment records.
+
+```powershell
+.\scripts\Start-Surakuma.ps1 -Setup -FullIntegration
+```
+
+For later launches, use `.\scripts\Start-Surakuma.ps1 -FullIntegration`. Live OpenAI, Brevo and online mapping use the assessment owner's privately supplied settings. The launcher reports which integrations are ready. The synthetic logins below also work without provider credentials. Real demo logins are provisioned when the private assessment profile includes those accounts.
 
 #### Use the prepared database and listed test accounts
 
-For a new installation, first restore the supplied database backup as `Surakuma` on `(localdb)\MSSQLLocalDB`. If that database is already restored, go straight to the commands below. From the repository folder, run:
+Use this option when you have the team's prepared database. If needed, restore it as `Surakuma` on `(localdb)\MSSQLLocalDB`, then run:
 
 ```powershell
-.\scripts\Setup.ps1 -Database Surakuma
-.\scripts\Start-Surakuma.ps1 -Database Surakuma
+.\scripts\Start-Surakuma.ps1 -Setup -Local -Database Surakuma
 ```
+
+If setup reports older pending migrations, ask the assessment owner for a backup prepared for this version.
 
 The launcher starts the backend API and frontend website together. When it prints **Surakuma is ready**, open [http://localhost:5173](http://localhost:5173) and sign in with an account from [Test credentials](#-test-credentials). Keep this one terminal open while using the website. Press **Ctrl+C** to stop both services.
 
 **On later runs**, open PowerShell in the repository folder and run:
 
 ```powershell
-.\scripts\Start-Surakuma.ps1 -Database Surakuma
+.\scripts\Start-Surakuma.ps1 -Local -Database Surakuma
 ```
 
-#### Start a fresh demo without the backup
+#### Start the Sri Lanka demo with local email capture
 
 To create a separate database with a synthetic Sri Lanka scenario, run this once from the repository folder:
 
@@ -176,7 +197,7 @@ This runs the xUnit backend tests against disposable SQL Server databases, the p
  
 Surakuma runs locally **without any configuration**. Each PC uses its own SQL Server database. Local triage scoring and place-name search work without provider keys. OpenAI assessment and Brevo delivery require configured credentials. Change a setting only when you need a real integration or a different database.
  
-**How to set a value:** use an environment variable before starting the API (`__` means nesting, for example `$env:Ai__OpenAiApiKey = '...'`), or add it to the git-ignored `backend/data/development-settings.json` (template: [`backend/development-settings.example.json`](backend/development-settings.example.json)). Environment variables take precedence. Never commit API keys.
+For local development, use the Git-ignored `backend/data/development-settings.json` (see the [example](backend/development-settings.example.json)) or PowerShell environment variables. For Full Integration, use the assessment settings provided privately in the same PowerShell session. The provider variables are `Ai__OpenAiApiKey` (or `OPENAI_API_KEY`), `Email__ApiKey`, `Email__Sender`, and `Mapping__ApiKey`. The launcher selects Full Integration automatically when these provider settings are present, so use `-Local` to select local development explicitly. Keep provider keys in private settings and out of Git.
  
 ### Backend settings
  
@@ -186,11 +207,11 @@ Surakuma runs locally **without any configuration**. Each PC uses its own SQL Se
 | `Jwt__Key` | generated automatically on first local run | Token signing key. Set it explicitly outside local development |
 | `Jwt__Issuer`, `Jwt__Audience` | `Surakuma`, `Surakuma.Client` | Token validation |
 | `Cors__Origins` | `http://localhost:5173` and `127.0.0.1` variants | Browser origins allowed to call the API |
-| `Email__Provider` | `Brevo` (assessment mode uses `Capture`) | `Brevo` sends real email. Also set `Email__ApiKey` and `Email__Sender` |
+| `Email__Provider` | `Brevo`, with `Capture` for the Sri Lanka fixture | Full Integration sends Brevo email to real addresses. Synthetic accounts receive in-app notifications. |
 | `Email__PortalBaseUrl` | `http://localhost:5173` | Link base used in emails |
 | `Ai__OpenAiApiKey` | empty | Enables OpenAI features. Without it, AI runs on local rules |
 | `Ai__OpenAiModel` | `gpt-6-luna` | OpenAI text model |
-| `Ai__Tasks__triage__Provider`, `Ai__Tasks__embedding__Provider` | `Rules` locally | Keeps request classification and duplicate detection local |
+| `Ai__Tasks__triage__Provider`, `Ai__Tasks__embedding__Provider` | `OpenAI`, with local fallback | Set a task to `Rules` to run it locally. |
 | `Mapping__ApiKey` | empty | openrouteservice key for online geocoding and driving routes |
 | `BrowserPush__PublicKey`, `BrowserPush__PrivateKey`, `BrowserPush__Subject` | empty | VAPID keys for optional browser push |
 | `RateLimits__AuthPermitLimit` | `20` per minute | Sign-in rate limit |
@@ -232,6 +253,8 @@ Use these accounts to explore each role. All of them share one password. They ex
  
 **Suggested demo path:** submit a food request as the Citizen, review and approve it as the Case Manager, authorise fulfilment as the Crisis Coordinator, then reserve, pack and dispatch the stock as the Logistics Officer. Record a partial delivery first, then deliver the remainder.
  
+Full Integration synthetic accounts use `Surakuma@123`. Start with `citizen@surakuma.test`, `case@surakuma.test`, or `admin@surakuma.test`. Add `-in` or `-np` to a country-specific account name for India or Nepal, for example `case-in@surakuma.test`. The system administrator is shared across countries.
+
 <details>
 <summary><strong>Running locally with the built-in assessment data?</strong></summary>
 `Setup.ps1 -Assessment` creates its own synthetic accounts instead of the ones above. They use the `@surakuma.test` domain (`citizen@`, `case@`, `coordinator@`, `logistics@`, `shelter@`, `volunteers@`, `volunteer@`, `volunteer2@`, `funding@`, `donor@`, `partner@`, `country-admin@` and `admin@`). The setup script generates a random shared password and saves it to a git-ignored file:
@@ -285,10 +308,10 @@ Rate limits (per IP): 240 requests globally, 20 per minute on auth, 30 per minut
 | Area | Limitation |
 | --- | --- |
 | Platform | Setup and start scripts need **Windows, PowerShell 7.4 and SQL Server LocalDB**. No Docker or Linux/macOS path is provided. |
-| Assessment data | Each `-Assessment` run creates a **new** database and cannot reseed an existing one, so old databases accumulate. |
+| Assessment data | Full Integration reuses its assessment database. `Setup.ps1 -Assessment` creates a separate Sri Lanka fixture each time. |
 | Accounts | A plain `Setup.ps1` (without `-Assessment`) creates reference data only, with no user accounts. Only citizens and donors can self-register. |
-| Coverage | Country services exist for Sri Lanka, India and Nepal. The demo scenario is Sri Lanka only. |
-| AI | Advisory only. OpenAI features need an API key, access to the configured models and feature flags. Locally everything runs on rules. Forecasts are withheld when data is sparse. |
+| Coverage | Full Integration includes exercise data for Sri Lanka, India and Nepal. The separate local capture fixture covers Sri Lanka. |
+| AI | Advisory only. OpenAI features need an API key, access to the configured models and feature flags. Local rules remain available. Forecasts are withheld when data is sparse. |
 | Payments | No online payment processing. Funding receipts are recorded manually from external transactions. |
 | Maps and email | Offline search covers places in the bundled index. Reverse geocoding and driving routes require a mapping key. Real email delivery requires Brevo credentials and a verified sender. |
 | Deployment | CI ends at a build artifact. CORS and allowed hosts are limited to localhost, and background workers run inside the API process. |
